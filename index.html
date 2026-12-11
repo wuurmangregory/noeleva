@@ -57,6 +57,13 @@ main section[hidden]{display:none}
 .timer.hot{background:#d7263d;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .stress{color:#d7263d;font-weight:800;margin:-10px 0 16px;min-height:1.5em}
+#pop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+#pop[hidden]{display:none}
+#pop>div{background:#d7263d;color:#fff;border-radius:24px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 #7d0f20;animation:shake .5s 2}
+#pop .face{width:110px;margin:0 auto 6px}
+#pop h3{font-size:clamp(26px,5vw,36px);margin:4px 0 8px}
+#pop p{font-size:18px;margin:0 0 18px}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg) scale(1.03)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
 .tools{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
 .final{background:var(--pine);color:#fff;text-align:center}
 .final h2{font-size:clamp(34px,6vw,54px);margin:10px 0}
@@ -135,6 +142,12 @@ footer{color:var(--mute);font-size:14px;text-align:center}
  <div class="rounds" id="rounds"></div>
 </div></section>
 </main>
+<div id="pop" hidden role="alertdialog" aria-modal="true" aria-labelledby="poph"><div>
+ <div class="face" id="popface"></div>
+ <h3 id="poph">Alerte chrono</h3>
+ <p id="popt"></p>
+ <button class="btn" id="popok">OK, j’accélère !</button>
+</div></div>
 <footer class="band">Fait avec amour, et un peu de sadisme, pour Noël 2026.</footer>
 
 <script>
@@ -283,16 +296,33 @@ const STRESS = [
  [30,'30 secondes !!! Clique, clique, CLIQUE !'],
  [10,'10… 9… 8… Le meet & greet t’attend !'],
 ];
+const POPH = ['Alerte chrono !','Attention !!','Tic tac…','Allô ?!','Urgence de Noël','Ça sent le roussi','DERNIER APPEL'];
+const popup = (msg, i) => {
+ $('poph').textContent = POPH[i % POPH.length];
+ $('popt').textContent = msg;
+ $('popface').innerHTML = faceSvg('worried');
+ $('pop').hidden = false; $('popok').focus();
+};
+$('popok').onclick = () => { $('pop').hidden = true };
 const tick = () => {
  if (!S || S.screen!=='duel') return;
  if (!S.deadline) S.deadline = Date.now()+LIMIT;
  const left = S.deadline - Date.now();
- if (left<=0){S.timeout=true; S.screen='final'; save(); render(); scrollTo(0,0); return}
+ if (left<=0){$('pop').hidden=true; S.timeout=true; S.screen='final'; save(); render(); scrollTo(0,0); return}
  const s=Math.ceil(left/1000);
  $('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
  $('timer').classList.toggle('hot', left<60000);
  const msg = STRESS.filter(([t])=>s<=t).pop();
  if ($('stress').textContent !== (msg?msg[1]:'')) $('stress').textContent = msg?msg[1]:'';
+ if (msg){
+  S.popped = S.popped || [];
+  if (!S.popped.includes(msg[0])){
+   const fresh = !S.loadedAt || Date.now()-S.loadedAt > 1500;
+   STRESS.forEach(([t])=>{ if (s<=t && !S.popped.includes(t)) S.popped.push(t) });
+   save();
+   if (fresh) popup(msg[1], STRESS.indexOf(msg));
+  }
+ }
 };
 setInterval(tick, 250);
 $('go').onclick = () => {S=fresh(); autoAdvance(); save(); render(); tick()};
@@ -310,6 +340,7 @@ $('copy').onclick = async () => {
 const start = data => {
  S = data && data.rounds ? data : null;
  if (!S){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}
+ if (S) S.loadedAt = Date.now();
  render(); tick();
 };
 window.claude?.hot?.snapshot?.(()=>S);
