@@ -64,6 +64,21 @@ main section[hidden]{display:none}
 #pop h3{font-size:clamp(26px,5vw,36px);margin:4px 0 8px}
 #pop p{font-size:18px;margin:0 0 18px}
 @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg) scale(1.03)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+.gate{background:var(--red);color:#fff;min-height:100vh;background-image:inherit}
+.gate .wrap{max-width:640px}
+.gate h1{font-size:clamp(36px,7vw,56px);margin:12px 0}
+.gate p{font-size:18px}
+.gate .face{width:150px}
+.gate label{display:block;font-weight:800;margin:20px 0 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 200px;font:inherit;font-size:18px;padding:12px 16px;border-radius:14px;border:3px solid #fff;min-height:48px;color:#2a1216;background:#fff}
+.row input:focus-visible{outline:3px solid var(--gold)}
+.err{font-weight:800;color:var(--gold);min-height:1.5em}
+.big{font-size:20px!important}
+.warnbox{background:#0003;border:3px dashed var(--gold);border-radius:20px;padding:6px 20px;margin:18px 0}
+.chk{display:flex!important;gap:12px;align-items:flex-start;font-weight:700!important;cursor:pointer}
+.chk input{width:26px;height:26px;flex:none;accent-color:var(--gold);margin-top:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .tools{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
 .final{background:var(--pine);color:#fff;text-align:center}
 .final h2{font-size:clamp(34px,6vw,54px);margin:10px 0}
@@ -89,7 +104,7 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 </style>
 </head>
 <body>
-<header class="band">
+<header class="band" id="hd">
  <div class="wrap">
   <div class="face" id="face1"></div>
   <div>
@@ -100,6 +115,30 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 </header>
 
 <main>
+<section id="s-name" class="band gate" hidden><div class="wrap">
+ <div class="face" id="facen"></div>
+ <h1>Halte-là !</h1>
+ <p>Ce site contient un cadeau de Noël extrêmement confidentiel. Avant d’aller plus loin, identifie-toi.</p>
+ <form id="fname">
+  <label for="nm">Ton prénom</label>
+  <div class="row"><input id="nm" name="nm" autocomplete="given-name" required maxlength="40"><button class="btn" type="submit">Valider</button></div>
+ </form>
+ <p class="err" id="nerr" aria-live="polite"></p>
+</div></section>
+
+<section id="s-warn" class="band gate" hidden><div class="wrap">
+ <h1>Avertissement solennel</h1>
+ <p class="big" id="whi"></p>
+ <div class="warnbox">
+  <p><b>Ce site est à usage unique.</b> Dès que tu cliques sur le bouton ci-dessous, ta partie est enregistrée à ton nom et le site se verrouille.</p>
+  <p>Il n’y aura <b>pas de deuxième partie</b>. Pas de « je recommence », pas de « j’ai cliqué trop vite », pas de « c’était pour tester ».</p>
+  <p>Une fois lancé, le chrono de 15 minutes ne s’arrête plus, même si tu fermes la page.</p>
+  <p>Si tu n’es pas prête, ferme cette page maintenant. C’est ta dernière chance de reculer.</p>
+ </div>
+ <label class="chk"><input type="checkbox" id="oath"> Je jure solennellement être prête, assise, et en pleine possession de mes moyens.</label>
+ <div class="tools"><button class="btn" id="accept" disabled>J’ai compris, je n’ai qu’une seule chance</button></div>
+</div></section>
+
 <section id="s-intro" class="band intro"><div class="wrap">
  <h2>Comment ça marche (et pourquoi tu vas souffrir)</h2>
  <div class="rules">
@@ -132,7 +171,6 @@ footer{color:var(--mute);font-size:14px;text-align:center}
  <div class="prize" id="prize"></div>
  <div class="tools" style="justify-content:center">
   <button class="btn" id="copy">Copier mon choix pour l'envoyer</button>
-  <button class="ghost" id="again">Tout recommencer</button>
  </div>
  <p id="copied" aria-live="polite"></p>
 </div></section>
@@ -237,9 +275,13 @@ const card = (el, id) => {
 };
 
 const render = () => {
- for (const s of ['intro','duel','final','tree']) $('s-'+s).hidden = true;
+ for (const s of ['name','warn','intro','duel','final','tree']) $('s-'+s).hidden = true;
+ const gate = !S || S.screen==='name' || S.screen==='warn';
+ $('hd').hidden = gate;
+ if (!S || S.screen==='name'){ $('s-name').hidden=false; $('facen').innerHTML=faceSvg('happy'); return }
+ if (S.screen==='warn'){ $('s-warn').hidden=false; $('whi').textContent=`Bonjour ${S.name}. Lis attentivement ce qui suit.`; $('oath').checked=false; $('accept').disabled=true; return }
  const done = S ? S.hist.length : 0;
- if (!S || S.screen==='intro'){ $('s-intro').hidden=false; $('face1').innerHTML=faceSvg('happy'); return }
+ if (S.screen==='intro'){ $('s-intro').hidden=false; $('face1').innerHTML=faceSvg('happy'); return }
  if (S.screen==='duel'){
   const r=S.rounds.length-1, cur=S.rounds[r], m=S.winners[r].length;
   $('s-duel').hidden=false;
@@ -258,7 +300,6 @@ const render = () => {
  const win = byId[S.timeout ? 'kosma' : S.rounds[S.rounds.length-1][0]];
  $('ftitle').textContent = S.timeout ? 'Temps écoulé !' : 'Le verdict est tombé';
  $('ftext').textContent = S.timeout ? 'Tu as hésité trop longtemps. Le Père Noël a tranché à ta place, et il n’a aucune pitié.' : 'Après tant de souffrance, un seul cadeau a survécu. Il est à toi.';
- $('again').hidden = !!S.timeout;
  $('face1').innerHTML=faceSvg('happy'); $('face2').innerHTML=faceSvg('wow');
  $('s-final').hidden=false; $('s-tree').hidden=false;
  $('prize').innerHTML = `${win.img}<h3>${win.t}</h3><p>${win.d}${win.link?`<br><a href="${win.link}" target="_blank" rel="noopener">${win.lt} →</a>`:''}</p>`;
@@ -325,11 +366,20 @@ const tick = () => {
  }
 };
 setInterval(tick, 250);
-$('go').onclick = () => {S=fresh(); autoAdvance(); save(); render(); tick()};
+$('go').onclick = () => {S=Object.assign(fresh(),{name:S.name}); autoAdvance(); save(); render(); tick()};
+const norm = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+$('fname').onsubmit = e => {
+ e.preventDefault();
+ const raw = $('nm').value.trim(), n = norm(raw);
+ if (n==='eva'){ S={screen:'warn', name:'Eva'}; save(); render(); scrollTo(0,0); return }
+ $('nerr').textContent = n==='greg' ? 'Greg, tu connais déjà toutes les réponses. Laisse-la jouer.' : n ? `Désolé ${raw}, ce cadeau ne t’est pas destiné. Le Père Noël a l’œil.` : '';
+};
+$('oath').onchange = () => { $('accept').disabled = !$('oath').checked };
+$('accept').onclick = () => { S.screen='intro'; S.locked=true; save(); render(); scrollTo(0,0) };
 $('a').onclick = () => pick('a');
 $('b').onclick = () => pick('b');
 $('undo').onclick = () => {const h=S.hist.pop(); if(!h) return; Object.assign(S,JSON.parse(h),{screen:'duel'}); save(); render()};
-$('again').onclick = () => {S=null; try{localStorage.removeItem(KEY)}catch(e){} render(); scrollTo(0,0)};
+
 $('copy').onclick = async () => {
  const w = byId[S.timeout ? 'kosma' : S.rounds[S.rounds.length-1][0]];
  const txt = S.timeout ? `J’ai été trop lente au pire cadeau de Noël. Le chrono a choisi pour moi : ${w.t} 🎁` : `J’ai survécu au pire cadeau de Noël. Mon choix final : ${w.t} 🎁`;
@@ -338,7 +388,8 @@ $('copy').onclick = async () => {
 };
 
 const start = data => {
- S = data && data.rounds ? data : null;
+ if (/[?&]reset\b/.test(location.search)){try{localStorage.removeItem(KEY)}catch(e){} history.replaceState(null,'',location.pathname)}
+ S = data && data.screen ? data : null;
  if (!S){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}
  if (S) S.loadedAt = Date.now();
  render(); tick();
