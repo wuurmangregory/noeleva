@@ -56,6 +56,7 @@ main section[hidden]{display:none}
 .timer{font-family:'Lilita One',sans-serif;font-size:clamp(22px,3vw,30px);background:var(--pine);color:#fff;border-radius:999px;padding:4px 16px;font-variant-numeric:tabular-nums}
 .timer.hot{background:#d7263d;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
+.stress{color:#d7263d;font-weight:800;margin:-10px 0 16px;min-height:1.5em}
 .tools{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
 .final{background:var(--pine);color:#fff;text-align:center}
 .final h2{font-size:clamp(34px,6vw,54px);margin:10px 0}
@@ -108,6 +109,7 @@ footer{color:var(--mute);font-size:14px;text-align:center}
  <div class="meta"><h2 id="round">Huitièmes de finale</h2><span id="count"></span><span class="timer" id="timer" role="timer" aria-live="off">15:00</span></div>
  <div class="bar"><i id="prog"></i></div>
  <p class="quip" id="quip"></p>
+ <p class="stress" id="stress" aria-live="polite"></p>
  <div class="duel">
   <button class="opt" id="a"></button>
   <div class="vs">ou</div>
@@ -163,8 +165,8 @@ const IDEAS = [
   img:sv('#dfeaf2', `${[30,62,94,126,158].map((x,i)=>`<rect x="${x}" y="${110-i*20-14}" width="26" height="${i*20+14}" rx="3" fill="${i==4?'#1e5a3e':'#9fb8c9'}"/>`).join('')}<path d="M30 92 L80 66 L110 76 L168 24" fill="none" stroke="#d7263d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 22 L172 20 L168 40" fill="none" stroke="#d7263d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="110" width="200" height="20" fill="#c3d4e0"/>`)},
  {id:'jims', t:'1 an d’abonnement au Jims', d:'365 jours pour transpirer',
   img:sv('#e5e9ec', shadow(100,72)+`<rect x="44" y="64" width="112" height="10" rx="5" fill="#59616b"/><rect x="30" y="40" width="16" height="58" rx="5" fill="#2b2f36"/><rect x="48" y="48" width="12" height="42" rx="4" fill="#3b414a"/><rect x="154" y="40" width="16" height="58" rx="5" fill="#2b2f36"/><rect x="140" y="48" width="12" height="42" rx="4" fill="#3b414a"/><rect x="34" y="44" width="4" height="50" rx="2" fill="#4a515b"/><text x="100" y="34" text-anchor="middle" fill="#d7263d" font-family="Lilita One,sans-serif" font-size="24">365</text>`)},
- {id:'ps5', t:'Une PS5 avec GTA6', d:'Pour enfin rattraper son retard',
-  img:sv('#1d2b4a', `<rect x="0" y="112" width="200" height="18" fill="#141f36"/><path d="M40 112 L46 22 Q60 14 64 30 L60 112Z" fill="#f3f5f8"/><path d="M58 112 L64 30 Q68 22 72 34 L68 112Z" fill="#111"/><path d="M66 112 L72 34 Q84 20 92 26 L84 112Z" fill="#e2e6ec"/><path d="M110 82 Q112 66 128 66 H160 Q176 66 178 82 L182 104 Q182 112 172 108 L160 98 H128 L116 108 Q106 112 106 104Z" fill="#f3f5f8"/><path d="M128 66 H160 V84 H128Z" fill="#111"/><circle cx="168" cy="80" r="3" fill="#d7263d"/><circle cx="174" cy="86" r="3" fill="#5aa0d8"/><path d="M118 80 h10 M123 75 v10" stroke="#333" stroke-width="3"/><text x="140" y="40" text-anchor="middle" fill="#f28ca8" font-family="Lilita One,sans-serif" font-size="26">VI</text>`)},
+ {id:'poulet', t:'Du poulet frit, sans culpabilité', d:'Croustillant à volonté, remords interdits', 
+  img:sv('#fdeccf', shadow(100,70)+`<path d="M40 70 H160 L148 114 H52Z" fill="#b5651d"/><path d="M40 70 H160" stroke="#8a4a14" stroke-width="6" stroke-linecap="round"/><path d="M60 76 L64 110" stroke="#8a4a14" stroke-width="2" opacity=".5"/><path d="M74 76 L78 110" stroke="#8a4a14" stroke-width="2" opacity=".5"/><path d="M88 76 L92 110" stroke="#8a4a14" stroke-width="2" opacity=".5"/><path d="M102 76 L106 110" stroke="#8a4a14" stroke-width="2" opacity=".5"/><path d="M116 76 L120 110" stroke="#8a4a14" stroke-width="2" opacity=".5"/><path d="M130 76 L134 110" stroke="#8a4a14" stroke-width="2" opacity=".5"/><path d="M144 76 L148 110" stroke="#8a4a14" stroke-width="2" opacity=".5"/><path d="M44 70 Q60 62 76 70 Q92 62 108 70 Q124 62 140 70 Q150 64 158 70" fill="#fff" stroke="#e8e0e0" stroke-width="2"/><g transform="rotate(-25 68 52)"><rect x="65" y="52" width="6" height="22" rx="3" fill="#f3e6d0"/><circle cx="64" cy="74" r="4" fill="#f3e6d0"/><circle cx="72" cy="74" r="4" fill="#f3e6d0"/><ellipse cx="68" cy="42" rx="15" ry="20" fill="#c9792b"/><ellipse cx="64" cy="38" rx="6" ry="9" fill="#e0a04a"/></g><g transform="rotate(0 100 46)"><rect x="97" y="46" width="6" height="22" rx="3" fill="#f3e6d0"/><circle cx="96" cy="68" r="4" fill="#f3e6d0"/><circle cx="104" cy="68" r="4" fill="#f3e6d0"/><ellipse cx="100" cy="36" rx="15" ry="20" fill="#c9792b"/><ellipse cx="96" cy="32" rx="6" ry="9" fill="#e0a04a"/></g><g transform="rotate(25 132 52)"><rect x="129" y="52" width="6" height="22" rx="3" fill="#f3e6d0"/><circle cx="128" cy="74" r="4" fill="#f3e6d0"/><circle cx="136" cy="74" r="4" fill="#f3e6d0"/><ellipse cx="132" cy="42" rx="15" ry="20" fill="#c9792b"/><ellipse cx="128" cy="38" rx="6" ry="9" fill="#e0a04a"/></g><path d="M150 22 c-6-8-18-2-10 8 l10 10 l10-10 c8-10-4-16-10-8z" fill="#d7263d"/>`)},
  {id:'mcdo', t:'1 McDo par semaine pendant un an', d:'52 menus, zéro culpabilité',
   img:sv('#fff1c7', shadow(90,66)+`<path d="M34 64 Q34 34 76 34 Q118 34 118 64Z" fill="#e0a144"/>${[[50,48],[70,42],[92,46],[104,56],[60,58]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.5" ry="1.5" fill="#fff6d6"/>`).join('')}<path d="M30 68 Q50 62 76 70 Q100 62 122 68 L120 74 H32Z" fill="#6bb04a"/><rect x="32" y="74" width="88" height="8" fill="#f5c542"/><rect x="30" y="82" width="92" height="14" rx="6" fill="#6b3a22"/><path d="M34 96 H118 Q118 112 76 112 Q34 112 34 96Z" fill="#e0a144"/>${[136,144,152,160,168].map((x,i)=>`<rect x="${x}" y="${38+(i%2)*6}" width="6" height="40" rx="2" fill="#f5c542"/>`).join('')}<path d="M130 62 H176 L170 112 H136Z" fill="#d7263d"/><text x="153" y="98" text-anchor="middle" fill="#fff" font-family="Lilita One,sans-serif" font-size="18">×52</text>`)},
  {id:'poubelles', t:'6 mois sans sortir les poubelles', d:'Quelqu’un d’autre s’en charge. Toujours.',
@@ -192,7 +194,7 @@ const faceSvg = mood => {
 const QUIPS = ['Choix cornélien en approche.','Aucune pression. Enfin si, un peu.','L’un des deux va pleurer en silence.','Respire. Ce n’est qu’un cadeau. Ou pas.','Ton cœur dit l’un, ta raison dit l’autre.','Pas de « les deux ». On a dit pas de « les deux ».','Sois forte.','Le Père Noël te regarde. Il juge un peu.','Les cadeaux éliminés ne reviendront jamais. Jamais.','Il paraît que la première intuition est la bonne.'];
 const RNAME = {16:'Huitièmes de finale',8:'Quarts de finale',4:'Demi-finales',2:'La grande finale'};
 const TOTAL = IDEAS.length - 1;
-const KEY = 'eva-tournoi-v2';
+const KEY = 'eva-tournoi-v3';
 
 let S;
 const fresh = () => {
@@ -270,6 +272,17 @@ const pick = side => {
  }, reduce?0:450);
 };
 
+const STRESS = [
+ [12*60,'Tic, tac. Le chrono ne t’attend pas.'],
+ [10*60,'Plus que 10 minutes. Pas de panique. Enfin, un peu.'],
+ [7*60,'Il reste 7 minutes. Edgar Kosma commence à s’échauffer en coulisses.'],
+ [5*60,'5 minutes ! Tes places VIP sont déjà en train d’être imprimées.'],
+ [3*60,'3 minutes. Le Père Noël tapote sa montre, il s’impatiente.'],
+ [2*60,'Plus que 2 minutes ! Choisis avec ton cœur, mais VITE.'],
+ [60,'1 minute ! Edgar Kosma vient d’apprendre ton prénom.'],
+ [30,'30 secondes !!! Clique, clique, CLIQUE !'],
+ [10,'10… 9… 8… Le meet & greet t’attend !'],
+];
 const tick = () => {
  if (!S || S.screen!=='duel') return;
  if (!S.deadline) S.deadline = Date.now()+LIMIT;
@@ -278,6 +291,8 @@ const tick = () => {
  const s=Math.ceil(left/1000);
  $('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
  $('timer').classList.toggle('hot', left<60000);
+ const msg = STRESS.filter(([t])=>s<=t).pop();
+ if ($('stress').textContent !== (msg?msg[1]:'')) $('stress').textContent = msg?msg[1]:'';
 };
 setInterval(tick, 250);
 $('go').onclick = () => {S=fresh(); autoAdvance(); save(); render(); tick()};
