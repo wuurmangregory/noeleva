@@ -79,6 +79,11 @@ main section[hidden]{display:none}
 .chk{display:flex!important;gap:12px;align-items:flex-start;font-weight:700!important;cursor:pointer}
 .chk input{width:26px;height:26px;flex:none;accent-color:var(--gold);margin-top:2px}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.boom{background:#1a0d10;color:#fff;min-height:100vh;text-align:center}
+.boom .wrap{max-width:620px}
+.boom h1{font-size:clamp(40px,8vw,64px);margin:8px 0 14px;color:var(--gold)}
+.kaboom{width:min(320px,80%);height:auto;animation:shake .5s 3}
+.code{font-family:ui-monospace,monospace;font-size:14px;opacity:.6;margin-top:28px}
 .tools{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
 .final{background:var(--pine);color:#fff;text-align:center}
 .final h2{font-size:clamp(34px,6vw,54px);margin:10px 0}
@@ -137,6 +142,22 @@ footer{color:var(--mute);font-size:14px;text-align:center}
  </div>
  <label class="chk"><input type="checkbox" id="oath"> Je jure solennellement que nous sommes le 25 décembre, ou plus tard.</label>
  <div class="tools"><button class="btn" id="accept" disabled>C’est Noël, j’ouvre mon cadeau</button></div>
+</div></section>
+
+<section id="s-boom" class="band boom" hidden><div class="wrap">
+ <svg viewBox="0 0 240 180" class="kaboom" aria-hidden="true">
+  <path d="M120 10 L138 58 L190 30 L166 80 L230 86 L172 108 L206 160 L146 128 L120 176 L104 128 L40 158 L72 106 L10 84 L74 78 L48 28 L102 58Z" fill="#f5c542"/>
+  <path d="M120 40 L132 70 L166 56 L150 88 L190 92 L152 106 L172 138 L136 118 L120 148 L108 118 L70 136 L90 104 L50 92 L92 86 L76 56 L108 70Z" fill="#ff6b2c"/>
+  <g transform="rotate(-18 92 96)"><rect x="70" y="86" width="44" height="34" rx="3" fill="#d7263d"/><rect x="88" y="86" width="8" height="34" fill="#fff"/></g>
+  <g transform="rotate(24 150 82)"><rect x="132" y="70" width="40" height="12" rx="3" fill="#a3162b"/><rect x="148" y="70" width="8" height="12" fill="#fff"/></g>
+  <path d="M112 118 q10 -14 22 -2" stroke="#2a1216" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="60" cy="40" r="5" fill="#d7263d"/><circle cx="196" cy="140" r="6" fill="#fff"/><circle cx="34" cy="130" r="4" fill="#fff"/><rect x="186" y="44" width="10" height="10" fill="#d7263d" transform="rotate(30 191 49)"/>
+ </svg>
+ <h1>Cadeau détruit.</h1>
+ <p class="big" id="boomd"></p>
+ <p>Tu as été prévenue. Le cadeau s’est autodétruit, exactement comme annoncé. Il n’en reste que des confettis et un ruban un peu roussi.</p>
+ <p>Le Père Noël a été informé de l’incident. Il est très, très déçu.</p>
+ <p class="code">Code d’erreur : TROP-TOT-2026</p>
 </div></section>
 
 <section id="s-intro" class="band intro"><div class="wrap">
@@ -275,10 +296,11 @@ const card = (el, id) => {
 };
 
 const render = () => {
- for (const s of ['name','warn','intro','duel','final','tree']) $('s-'+s).hidden = true;
- const gate = !S || S.screen==='name' || S.screen==='warn';
+ for (const s of ['boom','name','warn','intro','duel','final','tree']) $('s-'+s).hidden = true;
+ const gate = !S || ['name','warn','boom'].includes(S.screen);
  $('hd').hidden = gate;
  if (!S || S.screen==='name'){ $('s-name').hidden=false; $('facen').innerHTML=faceSvg('happy'); return }
+ if (S.screen==='boom'){ $('s-boom').hidden=false; $('boomd').textContent=`Nous sommes le ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}. Noël, c’est le 25 décembre.`; return }
  if (S.screen==='warn'){ $('s-warn').hidden=false; $('whi').textContent=`Bonjour ${S.name}. Lis attentivement ce qui suit.`; $('oath').checked=false; $('accept').disabled=true; return }
  const done = (S.hist||[]).length;
  if (S.screen==='intro'){ $('s-intro').hidden=false; $('face1').innerHTML=faceSvg('happy'); return }
@@ -375,7 +397,10 @@ $('fname').onsubmit = e => {
  $('nerr').textContent = n==='greg' ? 'Greg, tu connais déjà toutes les réponses. Laisse-la jouer.' : n ? `Désolé ${raw}, ce cadeau ne t’est pas destiné. Le Père Noël a l’œil.` : '';
 };
 $('oath').onchange = () => { $('accept').disabled = !$('oath').checked };
-$('accept').onclick = () => { S.screen='intro'; S.locked=true; save(); render(); scrollTo(0,0) };
+const isNoel = () => /[?&]noel\b/.test(location.search) || new Date() >= new Date(2026,11,25);
+$('accept').onclick = () => {
+ if (!isNoel()){ S.screen='boom'; save(); render(); scrollTo(0,0); return }
+ S.screen='intro'; S.locked=true; save(); render(); scrollTo(0,0) };
 $('a').onclick = () => pick('a');
 $('b').onclick = () => pick('b');
 $('undo').onclick = () => {const h=S.hist.pop(); if(!h) return; Object.assign(S,JSON.parse(h),{screen:'duel'}); save(); render()};
@@ -392,6 +417,7 @@ const start = data => {
  S = data && data.screen ? data : null;
  if (!S){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}
  if (S) S.loadedAt = Date.now();
+ if (S && S.screen==='boom' && isNoel()) S.screen='warn';
  render(); tick();
 };
 window.claude?.hot?.snapshot?.(()=>S);
