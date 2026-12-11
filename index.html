@@ -280,7 +280,7 @@ const render = () => {
  $('hd').hidden = gate;
  if (!S || S.screen==='name'){ $('s-name').hidden=false; $('facen').innerHTML=faceSvg('happy'); return }
  if (S.screen==='warn'){ $('s-warn').hidden=false; $('whi').textContent=`Bonjour ${S.name}. Lis attentivement ce qui suit.`; $('oath').checked=false; $('accept').disabled=true; return }
- const done = S ? S.hist.length : 0;
+ const done = (S.hist||[]).length;
  if (S.screen==='intro'){ $('s-intro').hidden=false; $('face1').innerHTML=faceSvg('happy'); return }
  if (S.screen==='duel'){
   const r=S.rounds.length-1, cur=S.rounds[r], m=S.winners[r].length;
