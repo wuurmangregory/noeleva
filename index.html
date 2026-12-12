@@ -135,13 +135,13 @@ footer{color:var(--mute);font-size:14px;text-align:center}
  <h1>Avertissement solennel</h1>
  <p class="big" id="whi"></p>
  <div class="warnbox">
-  <p><b>Ce cadeau ne s’ouvre qu’à Noël.</b> Si tu es ici avant le 25 décembre, tu es en avance. Beaucoup trop en avance.</p>
-  <p>Dès que tu cliques sur le bouton ci-dessous, le site vérifie la date. <b>Si Noël n’est pas encore arrivé, le cadeau s’autodétruira.</b> Définitivement. Sans retour possible.</p>
-  <p>Et même à Noël, tu n’as qu’<b>une seule chance</b> : une fois le bouton cliqué, ta partie est enregistrée à ton nom et le site se verrouille.</p>
+  <p><b>Ce cadeau ne s’ouvre qu’à partir du 18 décembre.</b> Si tu es ici avant, tu es en avance. Beaucoup trop en avance.</p>
+  <p>Dès que tu cliques sur le bouton ci-dessous, le site vérifie la date. <b>Si le 18 décembre n’est pas encore arrivé, le cadeau s’autodétruira.</b> Définitivement. Sans retour possible.</p>
+  <p>Et même le jour J, tu n’as qu’<b>une seule chance</b> : une fois le bouton cliqué, ta partie est enregistrée à ton nom et le site se verrouille.</p>
   <p>Petite tricheuse qui voulait jeter un œil avant l’heure ? Ferme cette page tout de suite. Le Père Noël n’a rien vu… pour l’instant.</p>
  </div>
- <label class="chk"><input type="checkbox" id="oath"> Je jure solennellement que nous sommes le 25 décembre, ou plus tard.</label>
- <div class="tools"><button class="btn" id="accept" disabled>C’est Noël, j’ouvre mon cadeau</button></div>
+ <label class="chk"><input type="checkbox" id="oath"> Je jure solennellement que nous sommes le 18 décembre, ou plus tard.</label>
+ <div class="tools"><button class="btn" id="accept" disabled>C’est le grand jour, j’ouvre mon cadeau</button></div>
 </div></section>
 
 <section id="s-boom" class="band boom" hidden><div class="wrap">
@@ -300,7 +300,7 @@ const render = () => {
  const gate = !S || ['name','warn','boom'].includes(S.screen);
  $('hd').hidden = gate;
  if (!S || S.screen==='name'){ $('s-name').hidden=false; $('facen').innerHTML=faceSvg('happy'); return }
- if (S.screen==='boom'){ $('s-boom').hidden=false; $('boomd').textContent=`Nous sommes le ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}. Noël, c’est le 25 décembre.`; return }
+ if (S.screen==='boom'){ $('s-boom').hidden=false; $('boomd').textContent=`Nous sommes le ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}. Ton cadeau ne s’ouvre qu’à partir du 18 décembre.`; return }
  if (S.screen==='warn'){ $('s-warn').hidden=false; $('whi').textContent=`Bonjour ${S.name}. Lis attentivement ce qui suit.`; $('oath').checked=false; $('accept').disabled=true; return }
  const done = (S.hist||[]).length;
  if (S.screen==='intro'){ $('s-intro').hidden=false; $('face1').innerHTML=faceSvg('happy'); return }
@@ -397,7 +397,7 @@ $('fname').onsubmit = e => {
  $('nerr').textContent = n==='greg' ? 'Greg, tu connais déjà toutes les réponses. Laisse-la jouer.' : n ? `Désolé ${raw}, ce cadeau ne t’est pas destiné. Le Père Noël a l’œil.` : '';
 };
 $('oath').onchange = () => { $('accept').disabled = !$('oath').checked };
-const isNoel = () => /[?&]noel\b/.test(location.search) || new Date() >= new Date(2026,11,25);
+const isNoel = () => /[?&]noel\b/.test(location.search) || new Date() >= new Date(2026,11,18);
 $('accept').onclick = () => {
  if (!isNoel()){ S.screen='boom'; save(); render(); scrollTo(0,0); return }
  S.screen='intro'; S.locked=true; save(); render(); scrollTo(0,0) };
